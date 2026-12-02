@@ -62,11 +62,7 @@ export function Home() {
   return (
     <>
       <main className="col">
-        <h1 className="name fade" style={{ '--i': 0 }}>杉木 航太</h1>
-        <div className="line fade" style={{ '--i': 1 }}>
-          <span className="seal">杉</span>
-          <span className="roman">Kōta Sugiki</span>
-        </div>
+        <h1 className="name fade" style={{ '--i': 0 }}>Kōta Sugiki</h1>
         <p className="intro fade" style={{ '--i': 2 }}>
           ローカルLLMの環境構築と、音に関する機械学習を<br />
           仕事にしているソフトウェアエンジニアです。<br />
@@ -114,10 +110,7 @@ export function About() {
     <>
       <main className="col">
         <h1 className="page-title fade" style={{ '--i': 0 }}>自己紹介</h1>
-        <div className="line fade" style={{ '--i': 1 }}>
-          <span className="seal">杉</span>
-          <span className="roman">Kōta Sugiki</span>
-        </div>
+        <p className="roman line fade" style={{ '--i': 1 }}>Kōta Sugiki</p>
         <div className="prose fade" style={{ '--i': 2 }}>
           <p>杉木航太です。三重で、ローカルLLMの環境構築と音に関する機械学習を担当するソフトウェアエンジニアをしています。</p>
           <p>最近では生成AIに関する教育・アウトリーチも行っています。</p>
