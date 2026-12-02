@@ -61,6 +61,7 @@ export function Home() {
   useTitle('Kota Sugiki');
   return (
     <>
+      <div className="hero-backdrop" aria-hidden="true" />
       <main className="col">
         <h1 className="name fade" style={{ '--i': 0 }}>Kōta Sugiki</h1>
         <p className="intro fade" style={{ '--i': 2 }}>

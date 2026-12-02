@@ -258,6 +258,31 @@ a.more {
 }
 a.more:hover { background: var(--color-cloud); color: var(--color-void); }
 a.more:focus-visible { outline-color: var(--color-void); }
+body.home { position: relative; z-index: 0; }
+.hero-backdrop { display: none; }
+body.home .hero-backdrop {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(520px, 72vh, 740px);
+  pointer-events: none;
+  background-color: var(--color-obsidian);
+  background-image:
+    linear-gradient(180deg, rgba(15, 16, 17, 0.42) 0%, rgba(15, 16, 17, 0.58) 38%, rgba(15, 16, 17, 0.9) 74%, var(--color-obsidian) 100%),
+    url('/hero-midnight.webp');
+  background-image:
+    linear-gradient(180deg, rgba(15, 16, 17, 0.42) 0%, rgba(15, 16, 17, 0.58) 38%, rgba(15, 16, 17, 0.9) 74%, var(--color-obsidian) 100%),
+    image-set(
+      url('/hero-midnight.avif') type('image/avif'),
+      url('/hero-midnight.webp') type('image/webp')
+    );
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, cover;
+}
 .home .col { text-align: center; }
 .home section { text-align: left; }
 body[data-page=""] .col { text-align: center; }

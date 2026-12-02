@@ -33,6 +33,8 @@ public/
   favicon.svg              ファビコン（ほか favicon.ico、icon-192.png、
   favicon.ico              icon-512.png、apple-touch-icon.png）
   rss.xml                  手書きの RSS
+  hero-midnight.avif       トップのヒーロー背景（オリジナルの抽象光）
+  hero-midnight.webp       同じ背景の WebP フォールバック
 .github/workflows/
   deploy.yml               GitHub Pages への公開
 ```
