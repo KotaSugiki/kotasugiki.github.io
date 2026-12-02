@@ -11,9 +11,9 @@ import { posts } from '../content.js';
 import { BootScreen, shouldRunBoot } from './BootScreen.jsx';
 import { EditorBody } from './EditorPages.jsx';
 import {
-  ROOM_VARIANT,
   computeGeometry,
   frameFromProgress,
+  roomVariantForViewport,
 } from './geometry.js';
 import { fileToPath, pathToFile } from './routes.js';
 
@@ -85,7 +85,7 @@ export function AfterhoursApp() {
 
   const { progressRef, animateTo, renderRef } = useZoomProgress();
 
-  const geo = useMemo(() => computeGeometry(ROOM_VARIANT, vw, vh), [vw, vh]);
+  const geo = useMemo(() => computeGeometry(roomVariantForViewport(vw), vw, vh), [vw, vh]);
   const frame = useMemo(() => frameFromProgress(geo, progress, vw, vh), [geo, progress, vw, vh]);
 
   renderRef.current = (p) => {
@@ -187,8 +187,17 @@ export function AfterhoursApp() {
           }}
         >
           <picture>
-            <source srcSet="/room/room.avif" type="image/avif" />
-            <img id="bg" src="/room/room.webp" alt="" width={1920} height={1080} decoding="async" />
+            <source media="(max-width: 720px)" srcSet="/room/room-mobile.avif" type="image/avif" />
+            <source media="(max-width: 720px)" srcSet="/room/room-mobile.webp" type="image/webp" />
+            <source srcSet="/room/room-desktop.avif" type="image/avif" />
+            <img
+              id="bg"
+              src="/room/room-desktop.webp"
+              alt=""
+              width={5120}
+              height={2880}
+              decoding="async"
+            />
           </picture>
           <div id="vig" aria-hidden="true" />
           <button
@@ -223,16 +232,6 @@ export function AfterhoursApp() {
               <i />
             </div>
             <div className="tick" />
-          </div>
-          <div
-            id="catlabel"
-            style={{
-              left: `${geo.cat.left}%`,
-              top: `${geo.cat.top}%`,
-              display: frame.hintHidden ? 'none' : undefined,
-            }}
-          >
-            猫は月を見ている
           </div>
         </div>
       </div>

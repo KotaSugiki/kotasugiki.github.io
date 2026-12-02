@@ -1,9 +1,26 @@
-/** Close variant (`?v=close`) screen hotspot and stage layout from design handoff. */
-export const ROOM_VARIANT = {
-  scr: [0.788, 0.902, 0.462, 0.639],
-  focal: 0.78,
-  cat: [0.69, 0.52],
+/** Room art option B — desktop 5120×2880, mobile crop 1620×2880 (x₀=3345px). */
+
+export const ROOM_DESKTOP = {
+  scr: [0.7508, 0.9375, 0.4347, 0.6597],
+  focal: 0.812,
+  width: 5120,
+  height: 2880,
+  edgePad: 6,
 };
+
+export const ROOM_MOBILE = {
+  scr: [0.308, 0.8981, 0.4347, 0.6597],
+  /** Aligns with desktop focal / crop (screen-rect.json). */
+  focal: 0.812,
+  width: 1620,
+  height: 2880,
+  edgePad: 8,
+  ensureScreenVisible: true,
+};
+
+export function roomVariantForViewport(vw) {
+  return vw <= 720 ? ROOM_MOBILE : ROOM_DESKTOP;
+}
 
 export function clamp(x, a, b) {
   return Math.min(b, Math.max(a, x));
@@ -14,24 +31,36 @@ export function easeInOutCubic(t) {
 }
 
 export function computeGeometry(variant, vw, vh) {
-  const W = Math.max(vw, (vh * 16) / 9);
-  const H = (W * 9) / 16;
-  const L = clamp(vw / 2 - variant.focal * W, vw - W, 0);
+  const aspect = variant.width / variant.height;
+  const W = Math.max(vw, vh * aspect);
+  const H = W / aspect;
+  let L = clamp(vw / 2 - variant.focal * W, vw - W, 0);
+
+  const [, x1] = variant.scr;
+  if (variant.ensureScreenVisible) {
+    const maxL = vw - x1 * W - variant.edgePad;
+    L = Math.min(L, maxL);
+  }
+
   const T = (vh - H) / 2;
-  const [x0, x1, y0, y1] = variant.scr;
+  const [x0, , y0, y1] = variant.scr;
   const sw = (x1 - x0) * W;
   const sh = (y1 - y0) * H;
   const mobile = vw <= 720;
   const targetScale = mobile
-    ? Math.min((vw * 1.05) / sw, (vh * 0.8) / sh)
+    ? Math.min((vw - variant.edgePad) / sw, (vh * 0.8) / sh)
     : Math.min((vw - 96) / sw, (vh - 120) / sh);
   const cx = L + ((x0 + x1) / 2) * W;
   const cy = T + ((y0 + y1) / 2) * H;
   return {
     stage: { left: L, top: T, width: W, height: H },
-    hot: { left: x0 * 100, top: y0 * 100, width: (x1 - x0) * 100, height: (y1 - y0) * 100 },
+    hot: {
+      left: x0 * 100,
+      top: y0 * 100,
+      width: (x1 - x0) * 100,
+      height: (y1 - y0) * 100,
+    },
     hint: { left: ((x0 + x1) / 2) * 100, top: y0 * 100 - 1.5 },
-    cat: { left: variant.cat[0] * 100, top: variant.cat[1] * 100 },
     center: [cx, cy],
     targetScale,
   };

@@ -484,7 +484,7 @@ dd { color: #c4c4ce; }
 .post {
   width: min(600px, 100% - 56px);
   margin: 0 auto;
-  padding: 76px 0 140px;
+  padding: 76px 20px 140px 0;
   font: 400 15px / 2.3 var(--mincho);
   letter-spacing: 0.04em;
   color: #c4c4ce;
@@ -591,12 +591,12 @@ dd { color: #c4c4ce; }
 .post .end a { color: var(--peri); }
 
 .postwrap > .toc {
-  width: 236px;
+  width: 252px;
   flex: none;
   position: sticky;
   top: 0;
   align-self: flex-start;
-  padding: 80px 24px 0 6px;
+  padding: 80px 32px 0 16px;
   font: 300 11.5px / 1.7 var(--sans);
   letter-spacing: 0.03em;
   max-height: 100%;
@@ -701,8 +701,14 @@ dd { color: #c4c4ce; }
   #nav { height: 54px; }
   #nav nav { gap: 16px; }
   #nav nav a:nth-child(n + 3) { display: none; }
-  body.v-close #title { left: 28px; top: 84px; }
-  #title h1 { font-size: 44px; }
+  body.v-close #title {
+    left: 18px;
+    top: 52px;
+    max-width: 52vw;
+  }
+  #title h1 { font-size: 30px; line-height: 1.05; letter-spacing: 0.02em; }
+  #title .nm { margin-top: 10px; font-size: 11px; letter-spacing: 0.26em; }
+  #title .tg { margin-top: 8px; font-size: 10.5px; line-height: 1.85; }
   #hint,
   #catlabel,
   #esc { display: none; }
