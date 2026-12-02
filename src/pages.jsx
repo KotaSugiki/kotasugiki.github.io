@@ -124,14 +124,14 @@ export function About() {
           <p>エンジニアリング以外のことも含め、試してみてわかったことや日記を、このサイトに書いています。</p>
           <p>うまくいった話だけでなく、遠回りした記録も残すようにしています。どこかの誰かの検証時間が少しでも減れば嬉しいです。</p>
         </div>
-        <h2 className="label fade" style={{ '--i': 3, marginTop: 40 }}>English</h2>
+        <h2 className="label fade" style={{ '--i': 3 }}>English</h2>
         <div className="prose prose-en fade" lang="en" style={{ '--i': 4 }}>
           <p>I'm Kota Sugiki, a software engineer based in Mie, Japan, working on local LLM infrastructure and machine learning for audio.</p>
           <p>Recently, I've also been involved in education and outreach around generative AI.</p>
           <p>On this site, I write about what I've learned by trying things out, including things outside of engineering, along with a personal journal.</p>
           <p>I try to record not only what worked, but also the detours along the way. I'd be glad if it saves someone, somewhere, a little time in their own experiments.</p>
         </div>
-        <h2 className="label fade" style={{ '--i': 5, marginTop: 40 }}>Profile</h2>
+        <h2 className="label fade" style={{ '--i': 5 }}>Profile</h2>
         <dl className="facts fade" style={{ '--i': 6 }}>
           <dt>Focus</dt>
           <dd>

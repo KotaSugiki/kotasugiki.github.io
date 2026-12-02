@@ -1,17 +1,17 @@
 # 杉木航太 / Kota Sugiki
 
-杉木航太（Kota Sugiki）の個人サイトです。テックブログと自己紹介を、余白の多い静かな日本語のエディトリアルデザインで公開しています。
+杉木航太（Kota Sugiki）の個人サイトです。テックブログと自己紹介を、近黒のキャンバスに細いセリフの大きな見出しを置いた暗いギャラリー調のデザインで公開しています。
 
 https://kotasugiki.github.io/
 
-English: a personal site with a tech blog and a short self-introduction, in a quiet, minimal Japanese editorial design.
+English: a personal site with a tech blog and a short self-introduction, in a dark gallery layout: a light serif for display, a sans for UI, and monospace labels.
 
 ## 技術構成
 
 - React 19 と Vite 8（`@vitejs/plugin-react`）
 - ルーティングは React Router 7 の `BrowserRouter`
 - 記事本文は react-markdown と remark-gfm で描画
-- スタイルは `src/index.css` のみ。書体は Noto Serif JP、Newsreader、IBM Plex Mono
+- スタイルは `src/index.css` のみ。見出しは Noto Serif JP と Cormorant Garamond、UI は Inter と Noto Sans JP、ラベルは Roboto Mono
 
 ## ディレクトリ
 
