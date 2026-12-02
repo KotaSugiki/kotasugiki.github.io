@@ -267,22 +267,25 @@ body.home .hero-backdrop {
   top: 0;
   left: 0;
   right: 0;
-  height: clamp(520px, 72vh, 740px);
+  height: clamp(640px, 88vh, 920px);
   pointer-events: none;
   background-color: var(--color-obsidian);
   background-image:
-    linear-gradient(180deg, rgba(15, 16, 17, 0.42) 0%, rgba(15, 16, 17, 0.58) 38%, rgba(15, 16, 17, 0.9) 74%, var(--color-obsidian) 100%),
-    url('/hero-midnight.webp');
+    radial-gradient(ellipse 40% 50% at 50% 38%, rgba(15, 16, 17, 0.9) 0%, rgba(15, 16, 17, 0.74) 64%, rgba(15, 16, 17, 0) 100%),
+    linear-gradient(180deg, rgba(15, 16, 17, 0.58) 0%, rgba(15, 16, 17, 0.4) 20%, rgba(15, 16, 17, 0.32) 46%, rgba(15, 16, 17, 0.55) 68%, rgba(15, 16, 17, 0.86) 88%, var(--color-obsidian) 100%),
+    url('/hero-moonlit-sea.webp');
   background-image:
-    linear-gradient(180deg, rgba(15, 16, 17, 0.42) 0%, rgba(15, 16, 17, 0.58) 38%, rgba(15, 16, 17, 0.9) 74%, var(--color-obsidian) 100%),
+    radial-gradient(ellipse 40% 50% at 50% 38%, rgba(15, 16, 17, 0.9) 0%, rgba(15, 16, 17, 0.74) 64%, rgba(15, 16, 17, 0) 100%),
+    linear-gradient(180deg, rgba(15, 16, 17, 0.58) 0%, rgba(15, 16, 17, 0.4) 20%, rgba(15, 16, 17, 0.32) 46%, rgba(15, 16, 17, 0.55) 68%, rgba(15, 16, 17, 0.86) 88%, var(--color-obsidian) 100%),
     image-set(
-      url('/hero-midnight.avif') type('image/avif'),
-      url('/hero-midnight.webp') type('image/webp')
+      url('/hero-moonlit-sea.avif') type('image/avif'),
+      url('/hero-moonlit-sea.webp') type('image/webp')
     );
   background-repeat: no-repeat;
-  background-position: center, center top;
-  background-size: 100% 100%, cover;
+  background-position: center, center, center 46%;
+  background-size: 100% 100%, 100% 100%, cover;
 }
+.home .col > section { margin-top: 128px; }
 .home .col { text-align: center; }
 .home section { text-align: left; }
 body[data-page=""] .col { text-align: center; }
