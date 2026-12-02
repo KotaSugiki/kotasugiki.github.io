@@ -18,7 +18,7 @@ function SlashList({ items }) {
 export function Post() {
   const { slug } = useParams();
   const post = posts.find((item) => item.slug === slug);
-  useTitle(post ? `${post.title} — Kota Sugiki` : '見つかりません — Kota Sugiki');
+  useTitle(post ? `${post.title} — Afterhours` : '見つかりません — Afterhours');
   if (!post) return <Missing />;
   return <Article post={post} />;
 }
@@ -58,12 +58,12 @@ function Article({ post }) {
 }
 
 export function Home() {
-  useTitle('Kota Sugiki');
+  useTitle('Afterhours');
   return (
     <>
       <div className="hero-backdrop" aria-hidden="true" />
       <main className="col">
-        <h1 className="name fade" style={{ '--i': 0 }}>Kōta Sugiki</h1>
+        <h1 className="name fade" style={{ '--i': 0 }}>Afterhours</h1>
         <p className="intro fade" style={{ '--i': 2 }}>
           ローカルLLMの環境構築と、音に関する機械学習を<br />
           仕事にしているソフトウェアエンジニアです。<br />
@@ -82,7 +82,7 @@ export function Home() {
 }
 
 export function Writing() {
-  useTitle('ブログ — Kota Sugiki');
+  useTitle('ブログ — Afterhours');
   const groups = postsByYear();
   return (
     <>
@@ -106,7 +106,7 @@ export function Writing() {
 }
 
 export function About() {
-  useTitle('自己紹介 — Kota Sugiki');
+  useTitle('自己紹介 — Afterhours');
   return (
     <>
       <main className="col">
@@ -154,7 +154,7 @@ export function About() {
 }
 
 export function Missing() {
-  useTitle('見つかりません — Kota Sugiki');
+  useTitle('見つかりません — Afterhours');
   return (
     <>
       <main className="col">
