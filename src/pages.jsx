@@ -18,7 +18,7 @@ function SlashList({ items }) {
 export function Post() {
   const { slug } = useParams();
   const post = posts.find((item) => item.slug === slug);
-  useTitle(post ? `${post.title} — Kota Sugiki` : '見つかりません — Kota Sugiki');
+  useTitle(post ? `${post.title} — Afterhours` : '見つかりません — Afterhours');
   if (!post) return <Missing />;
   return <Article post={post} />;
 }
@@ -58,15 +58,12 @@ function Article({ post }) {
 }
 
 export function Home() {
-  useTitle('Kota Sugiki');
+  useTitle('Afterhours');
   return (
     <>
+      <div className="hero-backdrop" aria-hidden="true" />
       <main className="col">
-        <h1 className="name fade" style={{ '--i': 0 }}>杉木 航太</h1>
-        <div className="line fade" style={{ '--i': 1 }}>
-          <span className="seal">杉</span>
-          <span className="roman">Kōta Sugiki</span>
-        </div>
+        <h1 className="name fade" style={{ '--i': 0 }}>Afterhours</h1>
         <p className="intro fade" style={{ '--i': 2 }}>
           ローカルLLMの環境構築と、音に関する機械学習を<br />
           仕事にしているソフトウェアエンジニアです。<br />
@@ -85,7 +82,7 @@ export function Home() {
 }
 
 export function Writing() {
-  useTitle('ブログ — Kota Sugiki');
+  useTitle('ブログ — Afterhours');
   const groups = postsByYear();
   return (
     <>
@@ -109,29 +106,26 @@ export function Writing() {
 }
 
 export function About() {
-  useTitle('自己紹介 — Kota Sugiki');
+  useTitle('自己紹介 — Afterhours');
   return (
     <>
       <main className="col">
         <h1 className="page-title fade" style={{ '--i': 0 }}>自己紹介</h1>
-        <div className="line fade" style={{ '--i': 1 }}>
-          <span className="seal">杉</span>
-          <span className="roman">Kōta Sugiki</span>
-        </div>
+        <p className="roman line fade" style={{ '--i': 1 }}>Kōta Sugiki</p>
         <div className="prose fade" style={{ '--i': 2 }}>
           <p>杉木航太です。三重で、ローカルLLMの環境構築と音に関する機械学習を担当するソフトウェアエンジニアをしています。</p>
           <p>最近では生成AIに関する教育・アウトリーチも行っています。</p>
           <p>エンジニアリング以外のことも含め、試してみてわかったことや日記を、このサイトに書いています。</p>
           <p>うまくいった話だけでなく、遠回りした記録も残すようにしています。どこかの誰かの検証時間が少しでも減れば嬉しいです。</p>
         </div>
-        <h2 className="label fade" style={{ '--i': 3, marginTop: 40 }}>English</h2>
+        <h2 className="label fade" style={{ '--i': 3 }}>English</h2>
         <div className="prose prose-en fade" lang="en" style={{ '--i': 4 }}>
           <p>I'm Kota Sugiki, a software engineer based in Mie, Japan, working on local LLM infrastructure and machine learning for audio.</p>
           <p>Recently, I've also been involved in education and outreach around generative AI.</p>
           <p>On this site, I write about what I've learned by trying things out, including things outside of engineering, along with a personal journal.</p>
           <p>I try to record not only what worked, but also the detours along the way. I'd be glad if it saves someone, somewhere, a little time in their own experiments.</p>
         </div>
-        <h2 className="label fade" style={{ '--i': 5, marginTop: 40 }}>Profile</h2>
+        <h2 className="label fade" style={{ '--i': 5 }}>Profile</h2>
         <dl className="facts fade" style={{ '--i': 6 }}>
           <dt>Focus</dt>
           <dd>
@@ -160,7 +154,7 @@ export function About() {
 }
 
 export function Missing() {
-  useTitle('見つかりません — Kota Sugiki');
+  useTitle('見つかりません — Afterhours');
   return (
     <>
       <main className="col">

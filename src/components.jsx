@@ -103,7 +103,7 @@ export function Layout() {
   return (
     <>
       <header className="site-header">
-        <A href="/" className="home-link">杉木 航太</A>
+        <A href="/" className="home-link">Afterhours</A>
         <nav aria-label="メイン">
           <A href="/blog" aria-current={writingOn ? 'page' : undefined}>ブログ</A>
           <A href="/about" aria-current={aboutOn ? 'page' : undefined}>自己紹介</A>
