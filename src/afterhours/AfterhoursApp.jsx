@@ -13,7 +13,10 @@ import { EditorBody } from './EditorPages.jsx';
 import {
   computeGeometry,
   frameFromProgress,
+  preloadRoomArt,
   roomVariantForViewport,
+  ZOOM_MS,
+  ZOOM_MS_REDUCED,
 } from './geometry.js';
 import { fileToPath, pathToFile } from './routes.js';
 
@@ -30,39 +33,93 @@ function useWindowSize() {
   return size;
 }
 
-function useZoomProgress() {
-  const progressRef = useRef(0);
+function applyFrameToDom(refs, frame) {
+  const { zoom, roomUi, editor, screenGlow } = frame;
+  const { zoomEl, roomUiEl, editorEl, screenGlowEl } = refs;
+  if (zoomEl.current) {
+    const z = zoomEl.current.style;
+    z.transform = zoom.transform;
+    z.filter = zoom.filter;
+    z.opacity = String(zoom.opacity);
+    z.visibility = zoom.visibility;
+  }
+  if (roomUiEl.current) {
+    const r = roomUiEl.current.style;
+    r.opacity = String(roomUi.opacity);
+    r.visibility = roomUi.visibility;
+    r.pointerEvents = roomUi.pointerEvents;
+  }
+  if (editorEl.current) {
+    const ed = editorEl.current.style;
+    ed.opacity = String(editor.opacity);
+    ed.visibility = editor.visibility;
+    ed.transform = editor.transform;
+    ed.pointerEvents = editor.pointerEvents;
+  }
+  if (screenGlowEl.current) {
+    screenGlowEl.current.style.opacity = String(screenGlow.opacity);
+  }
+}
+
+function useZoomProgress(refs, geo, vw, vh, initialProgress = 0) {
+  const progressRef = useRef(initialProgress);
   const animRef = useRef(null);
-  const renderRef = useRef(() => {});
+  const onProgressRef = useRef(() => {});
 
-  const animateTo = useCallback((target, ms = 800, cb) => {
-    cancelAnimationFrame(animRef.current);
-    const from = progressRef.current;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || ms === 0) {
-      progressRef.current = target;
-      renderRef.current(target);
-      cb?.();
-      return;
-    }
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, Math.max(0, (now - t0) / ms));
-      const p = from + (target - from) * k;
+  const paint = useCallback(
+    (p) => {
       progressRef.current = p;
-      renderRef.current(p);
-      if (k < 1) animRef.current = requestAnimationFrame(step);
-      else cb?.();
-    };
-    animRef.current = requestAnimationFrame(step);
-  }, []);
+      applyFrameToDom(refs, frameFromProgress(geo, p, vw, vh));
+      onProgressRef.current(p);
+    },
+    [refs, geo, vw, vh],
+  );
 
-  return { progressRef, animateTo, renderRef };
+  const animateTo = useCallback(
+    (target, ms = ZOOM_MS, cb) => {
+      cancelAnimationFrame(animRef.current);
+      const from = progressRef.current;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const duration = reduce ? ZOOM_MS_REDUCED : ms;
+      if (reduce || ms === 0) {
+        progressRef.current = target;
+        paint(target);
+        cb?.();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, Math.max(0, (now - t0) / duration));
+        const eased = easeHermite(k);
+        const p = from + (target - from) * eased;
+        paint(p);
+        if (k < 1) animRef.current = requestAnimationFrame(step);
+        else cb?.();
+      };
+      animRef.current = requestAnimationFrame(step);
+    },
+    [paint],
+  );
+
+  return { progressRef, animateTo, onProgressRef, paint };
+}
+
+function easeHermite(t) {
+  return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 function statusForFile(file) {
   if (file === 'blog/') return 'Folder';
   return 'Markdown';
+}
+
+function percentBox(style) {
+  return {
+    left: `${style.left}%`,
+    top: `${style.top}%`,
+    width: `${style.width}%`,
+    height: `${style.height}%`,
+  };
 }
 
 export function AfterhoursApp() {
@@ -75,23 +132,51 @@ export function AfterhoursApp() {
   const inScreenRoute = routeFile !== null && routeFile !== '__missing__';
 
   const [booting, setBooting] = useState(() => shouldRunBoot(pathname));
-  const [progress, setProgress] = useState(inScreenRoute ? 1 : 0);
+  const [phase, setPhase] = useState(inScreenRoute ? 'editor' : 'room');
   const [tabs, setTabs] = useState(() => (inScreenRoute ? [routeFile] : ['README.md']));
   const [active, setActive] = useState(() => routeFile ?? 'README.md');
   const [blogOpen, setBlogOpen] = useState(true);
   const [drawer, setDrawer] = useState(false);
   const [pcHover, setPcHover] = useState(false);
+  const [hintHidden, setHintHidden] = useState(inScreenRoute);
   const bodyRef = useRef(null);
 
-  const { progressRef, animateTo, renderRef } = useZoomProgress();
+  const zoomEl = useRef(null);
+  const roomUiEl = useRef(null);
+  const editorEl = useRef(null);
+  const screenGlowEl = useRef(null);
+  const refs = useMemo(
+    () => ({ zoomEl, roomUiEl, editorEl, screenGlowEl }),
+    [],
+  );
 
-  const geo = useMemo(() => computeGeometry(roomVariantForViewport(vw), vw, vh), [vw, vh]);
-  const frame = useMemo(() => frameFromProgress(geo, progress, vw, vh), [geo, progress, vw, vh]);
+  const variant = useMemo(() => roomVariantForViewport(vw), [vw]);
+  const geo = useMemo(() => computeGeometry(variant, vw, vh), [variant, vw, vh]);
+  const screenBox = useMemo(() => percentBox(geo.screen), [geo]);
 
-  renderRef.current = (p) => {
-    progressRef.current = p;
-    setProgress(p);
+  const initialProgress = inScreenRoute ? 1 : 0;
+  const { progressRef, animateTo, onProgressRef, paint } = useZoomProgress(
+    refs,
+    geo,
+    vw,
+    vh,
+    initialProgress,
+  );
+
+  onProgressRef.current = (p) => {
+    setHintHidden(p > 0.02);
+    if (p <= 0.02) setPhase('room');
+    else if (p >= 0.98) setPhase('editor');
+    else setPhase('transition');
   };
+
+  useEffect(() => {
+    preloadRoomArt();
+  }, []);
+
+  useLayoutEffect(() => {
+    paint(progressRef.current);
+  }, [paint, progressRef]);
 
   const openFile = useCallback(
     (name, { silent = false } = {}) => {
@@ -108,14 +193,14 @@ export function AfterhoursApp() {
     (file = 'README.md', { instant = false } = {}) => {
       openFile(file, { silent: true });
       const path = fileToPath(file);
-      animateTo(1, instant ? 0 : 800, () => navigate(path));
+      animateTo(1, instant ? 0 : ZOOM_MS, () => navigate(path));
     },
     [animateTo, navigate, openFile],
   );
 
   const leave = useCallback(() => {
     setDrawer(false);
-    animateTo(0, 800, () => navigate('/'));
+    animateTo(0, ZOOM_MS, () => navigate('/'));
   }, [animateTo, navigate]);
 
   useLayoutEffect(() => {
@@ -143,7 +228,9 @@ export function AfterhoursApp() {
       return;
     }
     openFile(routeFile, { silent: true });
-    if (progressRef.current < 1) animateTo(1, progressRef.current > 0 ? 800 : 0);
+    if (progressRef.current < 1) {
+      animateTo(1, progressRef.current > 0 ? ZOOM_MS : 0);
+    }
   }, [routeFile, booting, openFile, animateTo, leave, navigate, progressRef]);
 
   useEffect(() => {
@@ -168,15 +255,19 @@ export function AfterhoursApp() {
 
   const onBootDone = useCallback(() => setBooting(false), []);
 
-  const zoomStyle = booting
-    ? { transform: 'scale(1.04)', filter: 'brightness(1)' }
-    : frame.zoom;
-
-  const roomInteractive = !booting && progress < 1;
+  const roomInteractive = !booting && phase === 'room';
 
   return (
     <>
-      <div id="zoom" style={zoomStyle}>
+      <div
+        id="zoom"
+        ref={zoomEl}
+        style={
+          booting
+            ? { transform: 'translate3d(0,0,0) scale(1.04)', filter: 'brightness(1)' }
+            : undefined
+        }
+      >
         <div
           id="stage"
           style={{
@@ -187,31 +278,32 @@ export function AfterhoursApp() {
           }}
         >
           <picture>
-            <source media="(max-width: 720px)" srcSet="/room/room-mobile.avif" type="image/avif" />
-            <source media="(max-width: 720px)" srcSet="/room/room-mobile.webp" type="image/webp" />
-            <source srcSet="/room/room-desktop.avif" type="image/avif" />
+            <source srcSet={variant.avif} type="image/avif" />
             <img
               id="bg"
-              src="/room/room-desktop.webp"
+              src={variant.webp}
               alt=""
-              width={5120}
-              height={2880}
+              width={variant.width}
+              height={variant.height}
               decoding="async"
+              fetchPriority="high"
             />
           </picture>
           <div id="vig" aria-hidden="true" />
+          <div
+            id="scrglow"
+            ref={screenGlowEl}
+            className={pcHover ? 'on' : undefined}
+            aria-hidden="true"
+            style={screenBox}
+          />
           <button
             type="button"
             id="hot"
             className={pcHover ? 'hov' : undefined}
             disabled={!roomInteractive}
             aria-label="PCをひらく（README.md）"
-            style={{
-              left: `${geo.hot.left}%`,
-              top: `${geo.hot.top}%`,
-              width: `${geo.hot.width}%`,
-              height: `${geo.hot.height}%`,
-            }}
+            style={screenBox}
             onMouseEnter={() => setPcHover(true)}
             onMouseLeave={() => setPcHover(false)}
             onFocus={() => setPcHover(true)}
@@ -223,7 +315,7 @@ export function AfterhoursApp() {
             style={{
               left: `${geo.hint.left}%`,
               top: `${geo.hint.top}%`,
-              display: frame.hintHidden ? 'none' : undefined,
+              display: hintHidden ? 'none' : undefined,
             }}
             aria-hidden="true"
           >
@@ -237,14 +329,14 @@ export function AfterhoursApp() {
       </div>
 
       {!booting ? (
-        <div id="roomui" style={frame.roomUi}>
+        <div id="roomui" ref={roomUiEl}>
           <div id="nav">
             <Link to="/" className="brand">Afterhours</Link>
             <nav aria-label="メイン">
               <Link
                 to="/blog"
                 onClick={(e) => {
-                  if (progress < 1) {
+                  if (phase !== 'editor') {
                     e.preventDefault();
                     enter('blog/');
                   }
@@ -255,7 +347,7 @@ export function AfterhoursApp() {
               <Link
                 to="/about"
                 onClick={(e) => {
-                  if (progress < 1) {
+                  if (phase !== 'editor') {
                     e.preventDefault();
                     enter('README.md');
                   }
@@ -284,7 +376,7 @@ export function AfterhoursApp() {
       ) : null}
 
       {!booting ? (
-        <div id="editor" style={frame.editor}>
+        <div id="editor" ref={editorEl}>
           <button type="button" id="back" onClick={leave}>
             ← 部屋にもどる
             <kbd>Esc</kbd>
