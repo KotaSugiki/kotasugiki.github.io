@@ -125,7 +125,7 @@ export function frameFromProgress(geo, progress, vw, vh) {
       transform: `scale3d(${0.97 + 0.03 * editorOpacity}, ${0.97 + 0.03 * editorOpacity}, 1)`,
       pointerEvents: editorPe,
     },
-    screenGlow: { opacity: monitorGlow },
+    screenGlow: { opacity: monitorGlow, driveOpacity: progress > 0.03 },
     hintHidden,
   };
 }

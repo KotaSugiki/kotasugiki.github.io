@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 
 const SESSION_KEY = 'afterhours-boot';
 
+function isE2eMode() {
+  return new URLSearchParams(window.location.search).get('e2e') === '1';
+}
+
 export function shouldRunBoot(pathname) {
+  if (isE2eMode()) return false;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return false;
   if (pathname !== '/' && pathname !== '') return false;

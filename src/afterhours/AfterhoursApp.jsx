@@ -57,7 +57,11 @@ function applyFrameToDom(refs, frame) {
     ed.pointerEvents = editor.pointerEvents;
   }
   if (screenGlowEl.current) {
-    screenGlowEl.current.style.opacity = String(screenGlow.opacity);
+    if (screenGlow.driveOpacity) {
+      screenGlowEl.current.style.opacity = String(screenGlow.opacity);
+    } else {
+      screenGlowEl.current.style.removeProperty('opacity');
+    }
   }
 }
 
@@ -174,6 +178,21 @@ export function AfterhoursApp() {
     preloadRoomArt();
   }, []);
 
+  useEffect(() => {
+    const e2e = new URLSearchParams(window.location.search).get('e2e') === '1';
+    if (!e2e) return undefined;
+    window.__AFTERHOURS_E2E__ = {
+      setProgress: (p) => {
+        const clamped = Math.min(1, Math.max(0, p));
+        paint(clamped);
+      },
+      getProgress: () => progressRef.current,
+    };
+    return () => {
+      delete window.__AFTERHOURS_E2E__;
+    };
+  }, [paint, progressRef]);
+
   useLayoutEffect(() => {
     paint(progressRef.current);
   }, [paint, progressRef]);
@@ -277,7 +296,7 @@ export function AfterhoursApp() {
             height: geo.stage.height,
           }}
         >
-          <picture>
+          <picture key={variant.webp}>
             <source srcSet={variant.avif} type="image/avif" />
             <img
               id="bg"
@@ -285,7 +304,7 @@ export function AfterhoursApp() {
               alt=""
               width={variant.width}
               height={variant.height}
-              decoding="async"
+              decoding="sync"
               fetchPriority="high"
             />
           </picture>

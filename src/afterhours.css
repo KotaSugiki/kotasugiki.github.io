@@ -91,9 +91,15 @@ a { color: inherit; }
   animation: breathe 6s ease-in-out infinite;
 }
 
-#scrglow.on {
+#scrglow.on,
+#scrglow.e2e-show {
   opacity: 1 !important;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.2s ease;
+  box-shadow:
+    0 0 0 2px rgba(144, 184, 240, 0.85),
+    inset 0 0 32px rgba(144, 184, 240, 0.55),
+    0 0 64px 12px rgba(132, 125, 255, 0.65);
+  background: linear-gradient(145deg, rgba(144, 184, 240, 0.22), rgba(132, 125, 255, 0.12));
 }
 
 @keyframes breathe {
@@ -737,6 +743,14 @@ dd { color: #c4c4ce; }
 .b2 .cmd { opacity: 0; animation: fadein 0.5s 0.4s forwards; }
 
 @media (max-width: 720px) {
+  #hot.hov,
+  #hot:focus-visible {
+    border-color: rgba(144, 184, 240, 0.9);
+    box-shadow:
+      0 0 0 4px rgba(132, 125, 255, 0.35),
+      0 0 48px 12px rgba(132, 125, 255, 0.55);
+  }
+
   #nav { height: 54px; }
   #nav nav { gap: 16px; }
   #nav nav a:nth-child(n + 3) { display: none; }
