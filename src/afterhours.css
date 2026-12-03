@@ -35,7 +35,8 @@ a { color: inherit; }
   position: fixed;
   inset: 0;
   transform-origin: 0 0;
-  will-change: transform;
+  will-change: transform, filter, opacity;
+  backface-visibility: hidden;
 }
 
 #stage {
@@ -43,13 +44,33 @@ a { color: inherit; }
   transform-origin: 0 0;
 }
 
+#stage picture,
 #bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  object-fit: cover;
+}
+
+#bg {
+  object-fit: fill;
+  object-position: center;
+}
+
+#scrglow {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px rgba(144, 184, 240, 0.2),
+    inset 0 0 28px rgba(144, 184, 240, 0.35),
+    0 0 48px 8px rgba(132, 125, 255, 0.28);
+  background: linear-gradient(145deg, rgba(144, 184, 240, 0.12), rgba(132, 125, 255, 0.06));
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  will-change: opacity;
 }
 
 #vig {
@@ -61,12 +82,24 @@ a { color: inherit; }
 
 #hot {
   position: absolute;
+  z-index: 2;
   cursor: pointer;
   border-radius: 5px;
   transition: box-shadow 0.5s ease, background 0.5s ease, border-color 0.5s;
   border: 1px solid rgba(144, 184, 240, 0);
-  background: rgba(132, 125, 255, 0);
+  background: transparent;
   animation: breathe 6s ease-in-out infinite;
+}
+
+#scrglow.on,
+#scrglow.e2e-show {
+  opacity: 1 !important;
+  transition: opacity 0.2s ease;
+  box-shadow:
+    0 0 0 2px rgba(144, 184, 240, 0.85),
+    inset 0 0 32px rgba(144, 184, 240, 0.55),
+    0 0 64px 12px rgba(132, 125, 255, 0.65);
+  background: linear-gradient(145deg, rgba(144, 184, 240, 0.22), rgba(132, 125, 255, 0.12));
 }
 
 @keyframes breathe {
@@ -149,7 +182,7 @@ a { color: inherit; }
   position: fixed;
   inset: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  will-change: opacity;
 }
 
 #roomui > * { pointer-events: auto; }
@@ -243,7 +276,9 @@ body.v-close #title { left: 8%; top: 34%; }
 #editor {
   position: fixed;
   inset: 0;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform-origin: center center;
+  will-change: opacity, transform;
+  backface-visibility: hidden;
 }
 
 #back {
@@ -572,6 +607,16 @@ dd { color: #c4c4ce; }
   margin-bottom: 14px;
 }
 
+.editor-prose img,
+.post .editor-prose img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  margin: 1em 0 1.4em;
+  border-radius: 8px;
+}
+
 .table-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 14px; }
 .table-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table-scroll th,
@@ -698,6 +743,14 @@ dd { color: #c4c4ce; }
 .b2 .cmd { opacity: 0; animation: fadein 0.5s 0.4s forwards; }
 
 @media (max-width: 720px) {
+  #hot.hov,
+  #hot:focus-visible {
+    border-color: rgba(144, 184, 240, 0.9);
+    box-shadow:
+      0 0 0 4px rgba(132, 125, 255, 0.35),
+      0 0 48px 12px rgba(132, 125, 255, 0.55);
+  }
+
   #nav { height: 54px; }
   #nav nav { gap: 16px; }
   #nav nav a:nth-child(n + 3) { display: none; }
